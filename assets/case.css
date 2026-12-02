@@ -22,6 +22,7 @@ button{font:inherit;cursor:pointer}
   display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6)}
 .track li.done{background:var(--lilac);color:var(--dark)}
 .track li.now{background:#fff;color:var(--dark)}
+.track li.opt{flex:.7;outline:1.5px dashed rgba(255,255,255,.45);outline-offset:-1.5px}
 .clock{font-size:14px;white-space:nowrap;opacity:.85}
 
 .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px;display:grid;gap:28px}

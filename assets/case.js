@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var D = window.CASE, cfg = window.CASE_CONFIG || {}, hooks = window.CaseHooks || {};
-  var KEY = "case-" + D.id, N = D.tasks.length;
+  var KEY = "case-" + D.id, N = D.tasks.length, CORE = D.optionalFrom || N;   // tasks from CORE on are optional
   var dec = function (s) { return parseFloat(atob(s)); };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
@@ -102,7 +102,7 @@
   }
   function taskHtml(t, idx) {
     var solved = S.stage > idx, att = S.att[t.id] || 0;
-    var h = '<section class="task" id="task"><div class="num">Task ' + (idx + 1) + ' of ' + N + '</div><h2>' + t.title + '</h2>';
+    var h = '<section class="task" id="task"><div class="num">' + (idx < CORE ? 'Task ' + (idx + 1) + ' of ' + CORE : 'Optional task') + '</div><h2>' + t.title + '</h2>';
     if (t.mail) h += '<blockquote class="mail"><span class="from">' + t.mail.from + '</span>' + t.mail.text + '</blockquote>';
     h += '<div class="body">' + t.body + '</div>';
     if (t.predict) {
@@ -120,7 +120,8 @@
       if (S.open[t.id]) h += '<div class="approach"><h3>Approach</h3>' + t.approach + '</div>';
     } else {
       h += '<div class="success" id="success"><h3>' + (t.successTitle || "Solved") + '</h3>' + t.success +
-        '<div class="actions"><button class="btn" id="next">' + (idx + 1 < N ? "Go to task " + (idx + 2) : "Finish the case") + '</button></div></div>';
+        '<div class="actions">' + (idx + 1 === CORE && CORE < N ? '<button class="btn" id="finish">Finish the case</button><button class="btn ghost" id="next">Try the optional task</button>'
+          : '<button class="btn" id="next">' + (idx + 1 < N ? (idx + 1 < CORE ? "Go to task " + (idx + 2) : "Go to the next optional task") : "Finish the case") + '</button>') + '</div></div>';
     }
     return h + '</section>';
   }
@@ -137,16 +138,17 @@
     var flow = $("flow"), tr = $("track"), i, h = "";
     var cur = S.stage < 0 ? -1 : Math.min(view < 0 ? S.stage : view, N);
     tr.innerHTML = D.tasks.map(function (t, k) {
-      return '<li class="' + (k < S.stage ? "done" : (k === cur ? "now" : "")) + '" aria-label="Task ' + (k + 1) + '">' + (k + 1) + '</li>';
+      return '<li class="' + (k < S.stage ? "done" : (k === cur ? "now" : "")) + (k >= CORE ? " opt" : "") + '" aria-label="' + (k >= CORE ? "Optional task" : "Task " + (k + 1)) + '">' + (k >= CORE ? "+" : k + 1) + '</li>';
     }).join("");
     $("clock").textContent = S.t0 ? minutes() + " min" : "";
     if (S.stage < 0) {
       h = '<section class="intro">' + D.intro + '<div class="actions"><button class="btn" id="start">Start the case</button></div>' +
         '<p class="foot">No login, no grades. The page stores only an anonymous random ID and which tasks are solved, so your lecturer can see how far the class is.' + (tracking ? '' : ' There is no open class session right now, so your progress is not counted.') + '</p></section>';
     } else {
-      for (i = 0; i < Math.min(cur, N); i++) h += solvedHtml(D.tasks[i], i);
+      for (i = 0; i < Math.min(cur, N, S.stage); i++) h += solvedHtml(D.tasks[i], i);
       if (cur < N) h += taskHtml(D.tasks[cur], cur);
-      else h += '<section class="task finale" id="task">' + D.finale.replace("{min}", minutes()) + '</section>';
+      else h += '<section class="task finale" id="task">' + D.finale.replace("{min}", minutes()) +
+        (S.stage < N ? '<div class="actions"><button class="btn ghost" id="opt">Try the optional task</button></div>' : '') + '</section>';
     }
     flow.innerHTML = h;
     $("aside").hidden = S.stage < 0;
@@ -159,6 +161,8 @@
     var t = D.tasks[cur];
     if ($("start")) $("start").onclick = function () { S.stage = 0; S.t0 = Date.now(); view = 0; save(); track(0); render(); window.scrollTo(0, 0); };
     if ($("next")) $("next").onclick = function () { view = cur + 1; render(); window.scrollTo(0, 0); };
+    if ($("finish")) $("finish").onclick = function () { S.fin = 1; view = N; save(); render(); window.scrollTo(0, 0); };
+    if ($("opt")) $("opt").onclick = function () { S.fin = 0; view = S.stage; save(); render(); window.scrollTo(0, 0); };
     if (!t || S.stage > cur) return;
     (t.fields || []).forEach(function (f) {
       var inp = $("f-" + f.key);
@@ -174,7 +178,7 @@
 
   function solve(t, cur) {
     S.stage = cur + 1; view = cur;
-    if (S.stage === N) S.t1 = Date.now();
+    if ((S.stage === CORE || S.stage === N) && !S.t1) S.t1 = Date.now();
     save(); track(S.stage); render("success");
   }
 
@@ -212,7 +216,7 @@
   $("name").textContent = D.short;
   getControl(function (c) {
     startSession(c);
-    if (S.stage >= 0) view = Math.min(S.stage, N);
+    if (S.stage >= 0) view = (S.fin && S.stage >= CORE) ? N : Math.min(S.stage, N);
     render();
     setInterval(function () { if (S.t0 && !S.t1) $("clock").textContent = minutes() + " min"; }, 15000);
   });

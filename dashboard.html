@@ -52,7 +52,7 @@
 <script src="config.js"></script>
 <script>
 (function(){
-  var CASES=[{id:"ch3",chap:"Chapter 3"},{id:"ch4",chap:"Chapter 4"}];
+  var CASES=[{id:"ch3",chap:"Chapter 3"},{id:"ch4",chap:"Chapter 4"},{id:"ch5",chap:"Chapter 5"}];
   var cfg=window.CASE_CONFIG||{}, $=function(i){return document.getElementById(i);};
   var BASE=(cfg.firebaseUrl||"").replace(/\/+$/,"");
   var p=function(n){return (n<10?"0":"")+n;};
@@ -67,7 +67,7 @@
   function loadCases(i,cb){
     if(i>=CASES.length) return cb();
     var s=document.createElement("script"); s.src=CASES[i].id+"/case-data.js";
-    s.onload=function(){ CASES[i].title=window.CASE.title; CASES[i].tasks=window.CASE.tasks.map(function(t){return t.title;}); loadCases(i+1,cb); };
+    s.onload=function(){ CASES[i].title=window.CASE.title; CASES[i].tasks=window.CASE.tasks.map(function(t){return t.title;}); CASES[i].core=window.CASE.optionalFrom||window.CASE.tasks.length; loadCases(i+1,cb); };
     s.onerror=function(){ CASES[i].title=CASES[i].id; CASES[i].tasks=[]; loadCases(i+1,cb); };
     document.head.appendChild(s);
   }
@@ -111,7 +111,7 @@
   function bars(c,data){
     var n=c.tasks.length, sessions=Object.keys(data||{}), started=sessions.length, cnt=[], i;
     for(i=1;i<=n;i++) cnt.push(sessions.filter(function(s){return data[s]["s"+i]!=null;}).length);
-    var h='<div class="big"><div><b>'+started+'</b><span>teams started</span></div><div><b>'+(cnt[n-1]||0)+'</b><span>teams finished</span></div></div>';
+    var h='<div class="big"><div><b>'+started+'</b><span>teams started</span></div><div><b>'+(cnt[(c.core||n)-1]||0)+'</b><span>teams finished</span></div></div>';
     c.tasks.forEach(function(t,k){
       var pct=started?Math.round(cnt[k]/started*100):0;
       h+='<div class="bar"><div class="t">'+(k+1)+'. '+esc(t)+'</div><div class="rail"><div class="fill" style="width:'+pct+'%"></div></div><div class="n">'+cnt[k]+' ('+pct+'%)</div></div>';
