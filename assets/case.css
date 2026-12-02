@@ -117,3 +117,4 @@ details.solved dt{color:var(--muted)} details.solved dd{margin:0;font-weight:700
 .restart-box .btn{padding:7px 14px;font-size:14px}
 .restart-box .btn:not(.ghost){background:#fff;color:var(--dark)}
 .restart-box .btn.ghost{color:#fff;border-color:rgba(255,255,255,.7)}
+.restart-box[hidden],.restart[hidden]{display:none}
