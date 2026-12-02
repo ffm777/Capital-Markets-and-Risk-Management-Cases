@@ -141,7 +141,7 @@
       return '<li class="' + (k < S.stage ? "done" : (k === cur ? "now" : "")) + (k >= CORE ? " opt" : "") + '" aria-label="' + (k >= CORE ? "Optional task" : "Task " + (k + 1)) + '">' + (k >= CORE ? "+" : k + 1) + '</li>';
     }).join("");
     $("clock").textContent = S.t0 ? minutes() + " min" : "";
-    if ($("restart")) $("restart").hidden = S.stage < 0;
+    if ($("restart")) $("restart").style.display = S.stage < 0 ? "none" : "";
     if (S.stage < 0) {
       h = '<section class="intro">' + D.intro + '<div class="actions"><button class="btn" id="start">Start the case</button></div>' +
         '<p class="foot">No login, no grades. The page stores only an anonymous random ID and which tasks are solved, so your lecturer can see how far the class is.' + (tracking ? '' : ' There is no open class session right now, so your progress is not counted.') + '</p></section>';
@@ -217,19 +217,19 @@
   $("name").textContent = D.short;
   /* "Start over": deletes the answers on this device. The anonymous ID stays, so the lecturer's counts are not inflated. */
   var rb = document.createElement("button");
-  rb.className = "restart"; rb.id = "restart"; rb.textContent = "Start over"; rb.hidden = true;
+  rb.className = "restart"; rb.id = "restart"; rb.textContent = "Start over"; rb.style.display = "none";
   document.querySelector(".top-in").appendChild(rb);
   var box = document.createElement("div");
-  box.className = "restart-box"; box.hidden = true;
+  box.className = "restart-box"; box.style.display = "none";
   box.innerHTML = '<span>Start the case again from the beginning? Your answers on this device will be deleted.</span>' +
     '<button class="btn" id="restartYes">Yes, start over</button><button class="btn ghost" id="restartNo">Cancel</button>';
   document.querySelector(".top").appendChild(box);
-  rb.onclick = function () { box.hidden = !box.hidden; };
-  $("restartNo").onclick = function () { box.hidden = true; };
+  rb.onclick = function () { box.style.display = box.style.display === "none" ? "flex" : "none"; };
+  $("restartNo").onclick = function () { box.style.display = "none"; };
   $("restartYes").onclick = function () {
     var keep = { sid: S.sid, sent: S.sent };
     S = fresh(); S.sid = keep.sid; S.sent = keep.sent || {}; save();
-    view = -1; box.hidden = true; render(); window.scrollTo(0, 0);
+    view = -1; box.style.display = "none"; render(); window.scrollTo(0, 0);
   };
   getControl(function (c) {
     startSession(c);
