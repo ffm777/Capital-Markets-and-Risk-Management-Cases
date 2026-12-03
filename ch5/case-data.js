@@ -3,7 +3,7 @@ window.CASE = {
   id: "ch5",
   title: "The dollar deal",
   short: "The dollar deal",
-  optionalFrom: 7,
+  optionalFrom: 6,
   intro: `
     <h1>The dollar deal</h1>
     <p class="lede">Voltaq, the German battery maker you met in the last two cases, has just won its first big order in the United States. You are two analysts in Voltaq’s treasury team in Frankfurt. Sales is celebrating. Your job: make sure the euros actually arrive.</p>
@@ -15,7 +15,7 @@ window.CASE = {
     </table>
     <p>Voltaq reports in euros. All exchange rates in this case are quoted in dollars per euro.</p>
     <ul class="rules">
-      <li>Seven tasks, about 30 minutes, plus one optional task on options. Work as a team of two on one device.</li>
+      <li>Six tasks, about 30 minutes, plus one optional task on options. Work as a team of two on one device.</li>
       <li>You need a calculator and your chapter 5 slides.</li>
       <li>Enter amounts in millions as shown next to each field and round to two decimals. Exchange rates: four decimals.</li>
       <li>Wrong answers cost nothing. You get a hint and try again.</li>
@@ -24,8 +24,8 @@ window.CASE = {
     {
       id: "t1", title: "Champagne and a currency problem",
       mail: { from: "Jonas Brandt, Head of Sales, 9:02", text: "We did it! Ridgeway ordered battery packs for $56 million, payable in one year. Biggest order in our history. Champagne at five!" },
-      body: `<p>Mia Kovač, head of treasury, is less excited. The spot rate today is $1.12/€. Some analysts expect the dollar to weaken to $1.25/€ within a year.</p>
-        <p>What is the order worth in euros today, what would it be worth at $1.25/€, and what kind of risk is Voltaq facing?</p>`,
+      body: `<p>Mia Kovač, head of treasury, is less excited. The spot rate today is $1.12/€, and some analysts expect the dollar to weaken to $1.25/€ within a year. Our house bank quotes a one-year forward at $1.1420/€.</p>
+        <p>What is the order worth in euros today and at $1.25/€? How many euros does the forward guarantee, and what would the forward gain or lose at $1.25/€ if it is settled in cash?</p>`,
       fields: [
         { key: "v0", label: "Euro value of $56 million at today’s spot rate", plain: "Value at today’s spot rate", pre: "€", unit: "million", ans: "NTA=", tol: 0.02,
           mis: [{ v: "NjIuNzI=", h: "The rate is quoted in dollars per euro. To convert dollars into euros, divide by the rate." }],
@@ -33,36 +33,6 @@ window.CASE = {
         { key: "v1", label: "Euro value of $56 million at $1.25/€", plain: "Value at $1.25/€", pre: "€", unit: "million", ans: "NDQuOA==", tol: 0.02,
           mis: [{ v: "NzA=", h: "The rate is quoted in dollars per euro. To convert dollars into euros, divide by the rate." }],
           hints: ["Same calculation as above, with $1.25/€."] },
-        { key: "loss", label: "Loss compared with today’s value", plain: "Loss", pre: "€", unit: "million", ans: "NS4y", tol: 0.02,
-          mis: [{ v: "LTUuMg==", h: "Enter the loss as a positive number." }, { v: "Ny4yOA==", h: "Compare the two euro values, not the two dollar amounts." }],
-          hints: ["Difference between the two euro values."] }
-      ],
-      mc: {
-        q: "What kind of foreign currency risk is this?",
-        ans: "MA==",
-        options: [
-          { t: "Transaction risk: a contractual cash flow in dollars whose euro value is uncertain." },
-          { t: "Economic risk: the exchange rate changes the value of the whole firm.", h: "Economic risk concerns the firm’s future competitiveness and value. Here a single contractual payment is at stake." },
-          { t: "Translation risk: the exchange rate changes the consolidated statements.", h: "Translation risk concerns converting the statements of foreign subsidiaries. Here a payment to the German parent is at stake." },
-          { t: "No risk: the amount is fixed in the contract.", h: "The amount is fixed in dollars, not in euros. Voltaq reports and pays its costs in euros." }]
-      },
-      approach: `<p><span class="f">Amount in € = amount in $ ÷ S($/€)</span></p><p>Compare the euro values at the two exchange rates.</p>`,
-      successTitle: "€5.2 million at stake",
-      success: `<p>The order is worth €50 million today, but only €44.8 million if the dollar weakens to $1.25/€. Nothing in the contract protects Voltaq against that: this is transaction risk. The map on the right shows the euro value for every possible spot rate in one year.</p>`
-    },
-    {
-      id: "t2", title: "Lock it in",
-      mail: { from: "Mia Kovač, Head of Treasury, 9:10", text: "Our house bank quotes a one-year forward at $1.1420/€. Tell me which position we need and how many euros it guarantees." },
-      body: `<p>Hedge the $56 million receivable with the forward. Then check how the hedge works if the dollar does weaken to $1.25/€: what is the gain or loss on the forward if it is settled in cash?</p>`,
-      mc: {
-        q: "Which forward position does Voltaq need?",
-        ans: "MA==",
-        options: [
-          { t: "A short forward on $56 million at $1.1420/€." },
-          { t: "A long forward on $56 million at $1.1420/€.", h: "Voltaq will receive dollars. A foreign currency receivable is hedged with a short forward on that currency." },
-          { t: "No position yet: enter the forward only once the dollar starts to weaken.", h: "Waiting is speculation: nobody knows the forward rate that will be available later." }]
-      },
-      fields: [
         { key: "fwd", label: "Euro amount guaranteed by the forward", plain: "Guaranteed euro amount", pre: "€", unit: "million", ans: "NDkuMDQ=", tol: 0.02,
           mis: [{ v: "NjMuOTU=", h: "The forward rate is in dollars per euro. Divide the dollar amount by the forward rate." }, { v: "NTA=", h: "That is the value at today’s spot rate. The forward locks in the forward rate." }],
           hints: ["Euro amount = $56 million ÷ forward rate."] },
@@ -70,26 +40,33 @@ window.CASE = {
           mis: [{ v: "LTQuMjQ=", h: "Check the sign: with the short forward Voltaq sells the dollars at a better rate than the spot rate, so the forward gains." }, { v: "NS4y", h: "That is the loss on the receivable compared with today. Compare the forward with the spot rate in one year instead." }],
           hints: ["Gain on the short forward = euros from selling $56 million at the forward rate − euros from selling them at the spot rate of $1.25/€."] }
       ],
-      approach: `<p>A receivable in foreign currency is hedged with a short forward on that currency.</p>
+      mc: {
+        q: "Which risk does Voltaq face, and which forward position hedges it?",
+        ans: "MA==",
+        options: [
+          { t: "Transaction risk; a short forward on $56 million." },
+          { t: "Transaction risk; a long forward on $56 million.", h: "Voltaq will receive dollars. A foreign currency receivable is hedged with a short forward on that currency." },
+          { t: "Economic risk; a short forward on $56 million.", h: "Economic risk concerns the firm’s future competitiveness and value. Here a single contractual payment is at stake." },
+          { t: "Translation risk; a long forward on $56 million.", h: "Translation risk concerns the consolidated statements, and a receivable is hedged with a short forward." }]
+      },
+      approach: `<p><span class="f">Amount in € = amount in $ ÷ S($/€)</span></p>
+        <p>A contractual cash flow in foreign currency creates transaction risk. A receivable in foreign currency is hedged with a short forward on that currency.</p>
         <p><span class="f">Guaranteed amount = $56m ÷ F</span> and <span class="f">gain = $56m ÷ F − $56m ÷ S<sub>1</sub></span></p>`,
       successTitle: "€49.04 million, whatever happens",
-      success: `<p>The forward fixes €49.04 million. At $1.25/€ the receivable is worth only €44.80 million, but the forward gains €4.24 million: gains and losses offset exactly. Move the slider under the map to see it for any spot rate.</p>`
+      success: `<p>The order is worth €50 million today but only €44.80 million at $1.25/€: transaction risk. The short forward fixes €49.04 million. At $1.25/€ it gains €4.24 million, exactly what the receivable loses against the forward rate. Move the slider under the map to see it for any spot rate.</p>`
     },
     {
-      id: "t3", title: "Why not the exchange?",
+      id: "t2", title: "Why not the exchange?",
       mail: { from: "Jonas Brandt, Head of Sales, 9:18", text: "I read that Eurex trades EUR/USD futures. Exchange-traded, transparent, cheap. Why do we even need a bank?" },
-      body: `<p>Voltaq would take a long position in EUR/USD futures: long euros against dollars, which is the same as being short the dollar. One contract covers €100,000. The initial margin is $2,400 per contract; whenever the account falls below $2,400 it must be topped up again (margin call).</p>
-        <p>Over the first three trading days the futures price moves from $1.1420/€ to $1.1380/€, $1.1300/€ and $1.1450/€.</p>`,
+      body: `<p>A futures contract works like a forward: it fixes today the rate for an exchange in the future. But futures are standardised and traded on an exchange. One EUR/USD contract always covers <b>€100,000</b>, and gains and losses are settled every day (daily resettlement).</p>
+        <p>Voltaq would take a long position in EUR/USD futures: long euros against dollars, which is the same as being short the dollar. To hedge like the forward, the futures must cover the euro amount Voltaq wants to lock in.</p>`,
       fields: [
-        { key: "n", label: "Number of contracts (cover the euro amount from task 2)", plain: "Number of contracts", unit: "contracts", ans: "NDkw", tol: 1,
-          mis: [{ v: "NTYw", h: "The contract size is in euros. Use the euro amount, not the dollar amount." }, { v: "NTAw", h: "Use the euro amount the hedge guarantees (task 2), not today’s euro value." }],
-          hints: ["Euro amount to hedge ÷ €100,000 per contract, rounded to whole contracts."] },
-        { key: "mc1", label: "Margin calls per contract over the three days", plain: "Margin calls per contract", pre: "$", big: true, ans: "MTIwMA==", tol: 1,
-          mis: [{ v: "MzAw", h: "That is the total gain after three days. Margin calls are the payments needed each day the balance drops below $2,400." }, { v: "NDAw", h: "Check day 2 as well: after topping up to $2,400 the price falls again." }, { v: "ODAw", h: "Check day 1 as well." }],
-          hints: ["Daily gain or loss per contract = change in the futures price × €100,000.", "Day 1: −$400, day 2: −$800, day 3: +$1,500. Each time the balance falls below $2,400 it is topped up."] },
-        { key: "mcall", label: "Margin calls for all contracts", plain: "Margin calls, all contracts", pre: "$", big: true, ans: "NTg4MDAw", tol: 600,
-          mis: [{ v: "NjcyMDAw", h: "Use the number of contracts from above." }],
-          hints: ["Margin calls per contract × number of contracts."] }
+        { key: "cover", label: "Euro amount the futures must cover (the amount the forward guarantees)", plain: "Euro amount to cover", pre: "€", unit: "million", ans: "NDkuMDQ=", tol: 0.02,
+          mis: [{ v: "NTY=", h: "The contracts are in euros. Use the euro amount, not the $56 million." }, { v: "NTA=", h: "Use the euro amount Voltaq can lock in (task 1), not today’s euro value." }],
+          hints: ["The same euro amount the forward guarantees in task 1."] },
+        { key: "n", label: "Number of contracts", plain: "Number of contracts", unit: "contracts", ans: "NDkw", tol: 1,
+          mis: [{ v: "NTYw", h: "The contract size is in euros. Divide the euro amount, not the dollar amount." }, { v: "NTAw", h: "Use the euro amount the hedge locks in (€49.04 million), not today’s euro value." }, { v: "MC40OQ==", h: "Divide €49.04 million by €100,000, i.e. 49,040,000 ÷ 100,000." }],
+          hints: ["Number of contracts = euro amount ÷ €100,000 per contract, rounded to whole contracts.", "€49.04 million = €49,040,000. Divide by €100,000."] }
       ],
       mc: {
         q: "What is the main practical drawback of the futures hedge for Voltaq?",
@@ -100,9 +77,53 @@ window.CASE = {
           { t: "Futures carry more counterparty risk than a bank forward.", h: "The clearinghouse and the margins reduce counterparty risk." },
           { t: "Futures may only be used by speculators.", h: "Companies use futures for hedging as well." }]
       },
-      approach: `<p><span class="f">Daily gain per contract = (F<sub>t</sub> − F<sub>t−1</sub>) × €100,000</span>, paid in dollars. Track the account: start at $2,400, add the daily gain or loss and top up to $2,400 whenever the balance falls below.</p>`,
+      approach: `<p><span class="f">Number of contracts = euro amount to hedge ÷ contract size</span> = €49.04 million ÷ €100,000, rounded to whole contracts.</p>
+        <p>Think about what daily resettlement means for Voltaq’s cash, and whether 490 contracts match the exposure exactly.</p>`,
+      successTitle: "490 contracts",
+      success: `<p>490 contracts cover €49.0 million, close to but not exactly the €49.04 million: standard contracts rarely match an exposure. And daily resettlement means cash flows every day. The next task shows what that looks like.</p>`
+    },
+    {
+      id: "t3", title: "Margin calls",
+      mail: { from: "Mia Kovač, Head of Treasury, 9:24", text: "Before Jonas falls in love with futures: show me what the first three trading days would mean for our cash, per contract." },
+      body: `<p>Each contract requires an initial margin of <b>$2,400</b> in a margin account. Every evening the account is credited or debited with the day’s gain or loss: <span class="f">daily result = (today’s futures price − yesterday’s price) × €100,000</span>, in dollars. If the balance falls below $2,400, Voltaq must pay in the difference (margin call) the same day.</p>
+        <table class="given"><tr><th>Day</th><th class="r">0</th><th class="r">1</th><th class="r">2</th><th class="r">3</th></tr><tr><td>Futures price ($/€)</td><td class="r">1.1420</td><td class="r">1.1380</td><td class="r">1.1300</td><td class="r">1.1450</td></tr></table>
+        <p>Work day by day for one long contract: daily result, account balance after the daily result (before any margin call), and the margin call (0 if none). Enter losses with a minus sign.</p>`,
+      grid: 3,
+      fields: [
+        { key: "r1", label: "Day 1: daily result", plain: "Day 1 result", pre: "$", big: true, ans: "LTQwMA==", tol: 1,
+          mis: [{ v: "NDAw", h: "The futures price fell. For a long position that is a loss: enter it with a minus sign." }, { v: "LTAuMDA0", h: "Multiply the price change by the contract size of €100,000." }],
+          hints: ["(1.1380 − 1.1420) × 100,000."] },
+        { key: "r2", label: "Day 2: daily result", plain: "Day 2 result", pre: "$", big: true, ans: "LTgwMA==", tol: 1,
+          mis: [{ v: "LTEyMDA=", h: "Compare with the previous day’s price (1.1380), not with day 0." }, { v: "ODAw", h: "The price fell again: a loss for the long position." }],
+          hints: ["(1.1300 − 1.1380) × 100,000."] },
+        { key: "r3", label: "Day 3: daily result", plain: "Day 3 result", pre: "$", big: true, ans: "MTUwMA==", tol: 1,
+          mis: [{ v: "MzAw", h: "Compare with the previous day’s price (1.1300), not with day 0." }],
+          hints: ["(1.1450 − 1.1300) × 100,000."] },
+        { key: "b1", label: "Day 1: account balance", plain: "Day 1 balance", pre: "$", big: true, ans: "MjAwMA==", tol: 1,
+          mis: [{ v: "MjgwMA==", h: "The daily result is a loss: subtract it from the $2,400." }],
+          hints: ["Balance at the start of the day ($2,400) + daily result."] },
+        { key: "b2", label: "Day 2: account balance", plain: "Day 2 balance", pre: "$", big: true, ans: "MTYwMA==", tol: 1,
+          mis: [{ v: "MTIwMA==", h: "After the margin call on day 1 the account starts day 2 at $2,400 again." }],
+          hints: ["After a margin call the balance is back at $2,400. Add the day’s result."] },
+        { key: "b3", label: "Day 3: account balance", plain: "Day 3 balance", pre: "$", big: true, ans: "MzkwMA==", tol: 1,
+          mis: [{ v: "MjcwMA==", h: "After the margin call on day 2 the account starts day 3 at $2,400 again." }],
+          hints: ["Start of day 3: $2,400 (after the margin call). Add the day’s result."] },
+        { key: "c1", label: "Day 1: margin call", plain: "Day 1 margin call", pre: "$", big: true, ans: "NDAw", tol: 1,
+          mis: [{ v: "LTQwMA==", h: "Enter the margin call as a positive amount that Voltaq pays in." }, { v: "MjAwMA==", h: "The margin call is only the amount needed to get back to $2,400." }],
+          hints: ["If the balance is below $2,400: margin call = $2,400 − balance. Otherwise 0."] },
+        { key: "c2", label: "Day 2: margin call", plain: "Day 2 margin call", pre: "$", big: true, ans: "ODAw", tol: 1,
+          mis: [{ v: "MTIwMA==", h: "The account was topped up to $2,400 after day 1. Start from there." }],
+          hints: ["If the balance is below $2,400: margin call = $2,400 − balance. Otherwise 0."] },
+        { key: "c3", label: "Day 3: margin call", plain: "Day 3 margin call", pre: "$", big: true, ans: "MA==", tol: 0.5,
+          mis: [{ v: "MTUwMA==", h: "The balance is above $2,400: no margin call." }],
+          hints: ["Is the balance below $2,400?"] },
+        { key: "mcall", label: "Total margin calls over the three days for all 490 contracts", plain: "Margin calls, all contracts", pre: "$", big: true, ans: "NTg4MDAw", tol: 600,
+          mis: [{ v: "NjcyMDAw", h: "Use 490 contracts." }, { v: "MTIwMA==", h: "That is per contract. Multiply by 490 contracts." }],
+          hints: ["(Margin calls per contract over the three days) × 490."] }
+      ],
+      approach: `<p>Daily result per contract = price change × €100,000 (in dollars). Each day: balance = start of day + daily result. If the balance is below $2,400, the margin call tops it up to $2,400, so the next day starts at $2,400.</p>`,
       successTitle: "Hedged, but with cash calls",
-      success: `<p>Over three days Voltaq gains only $300 per contract, yet it has to pay $1,200 per contract into the margin account: $588,000 in total. For a firm whose cash arrives in a year, the tailor-made bank forward is often the more practical tool.</p>`
+      success: `<p>Over three days the futures gain only $300 per contract (1.1450 − 1.1420 = 0.0030 × €100,000), yet Voltaq pays $1,200 per contract into the margin account: $588,000 for 490 contracts. For a firm whose cash arrives in a year, the tailor-made bank forward is often the more practical tool.</p>`
     },
     {
       id: "t4", title: "The do-it-yourself hedge",
@@ -127,7 +148,8 @@ window.CASE = {
     {
       id: "t5", title: "Too good to be true?",
       mail: { from: "Jonas Brandt, Head of Sales, 9:33", text: "A second bank, Nordbank, wants our business and offers the one-year forward at $1.1350/€. Should we switch?" },
-      body: `<p>Calculate the forward rate that is consistent with no arbitrage, given the spot rate of $1.12/€ and the interest rates of 4.0% (dollar) and 2.0% (euro). Then compare Nordbank’s offer.</p>`,
+      body: `<p>Reminder: the house bank’s forward at $1.1420/€ guarantees €49.04 million, and so does the money market hedge.</p>
+        <p>Calculate the forward rate that is consistent with no arbitrage, given the spot rate of $1.12/€ and the interest rates of 4.0% (dollar) and 2.0% (euro). Then compare Nordbank’s offer.</p>`,
       fields: [
         { key: "cip", label: "No-arbitrage forward rate (covered interest parity)", plain: "No-arbitrage forward rate", unit: "$/€", ans: "MS4xNDI=", tol: 0.0006,
           mis: [{ v: "MS4wOTg1", h: "The ratio of interest rates is upside down. The rate is quoted in dollars per euro, so the dollar rate goes on top." }, { v: "MS4xMg==", h: "That is the spot rate. The forward rate adjusts it for the interest rate difference." }],
@@ -151,28 +173,8 @@ window.CASE = {
       success: `<p>Parity gives $1.1420/€, exactly the house bank’s quote. Nordbank’s $1.1350/€ is below parity and gives Voltaq €49.34 million, €0.30 million more. For an arbitrageur this would even be free money: a short dollar forward with Nordbank combined with the reverse money market trade. Such offers do not last long.</p>`
     },
     {
-      id: "t6", title: "The other side of the deal",
-      mail: { from: "Mia Kovač, Head of Treasury, 9:41", text: "Don’t forget the lithium. We owe Sierra Lithium in Nevada $20 million, also due in one year. Hedge that payable with the money market as well, at the same rates." },
-      body: `<p>Build a money market hedge for the $20 million payable (spot rate $1.12/€, dollar rate 4.0%, euro rate 2.0%).</p>`,
-      fields: [
-        { key: "inv", label: "Dollars to invest today", plain: "Dollars to invest today", pre: "$", unit: "million", ans: "MTkuMjM=", tol: 0.02,
-          mis: [{ v: "MjAuOA==", h: "Invest the present value: the deposit plus 4% interest must equal the $20 million due." }, { v: "MTkuNjE=", h: "Use the dollar interest rate for the dollar deposit." }],
-          hints: ["Dollars to invest = $20 million ÷ (1 + dollar interest rate)."] },
-        { key: "eurb", label: "Euros to borrow today to buy these dollars", plain: "Euros to borrow today", pre: "€", unit: "million", ans: "MTcuMTc=", tol: 0.02,
-          mis: [{ v: "MjEuNTQ=", h: "Divide by the exchange rate to convert dollars into euros." }, { v: "MTcuODY=", h: "That is the euro value of $20 million. Convert the present value from above." }],
-          hints: ["Dollars to invest ÷ spot rate."] },
-        { key: "rep", label: "Euros to repay in one year", plain: "Euros to repay in one year", pre: "€", unit: "million", ans: "MTcuNTE=", tol: 0.02,
-          mis: [{ v: "MTcuMTc=", h: "That is the amount borrowed. Add the 2.0% interest." }, { v: "MTguMjI=", h: "Repay the euro loan with the euro interest rate of 2.0%." }],
-          hints: ["Euros borrowed × (1 + euro interest rate)."] }
-      ],
-      approach: `<p>Payable in dollars: invest dollars today so that they grow to $20 million, and finance them with a euro loan.</p>
-        <p><span class="f">$ to invest = $20m ÷ (1 + i<sub>$</sub>)</span>, <span class="f">€ to borrow = $ ÷ S</span>, <span class="f">€ to repay = € borrowed × (1 + i<sub>€</sub>)</span></p>`,
-      successTitle: "The lithium costs €17.51 million",
-      success: `<p>The payable now costs a fixed €17.51 million, the same as a long forward on $20 million at $1.1420/€. Notice that Voltaq receives $56 million and pays $20 million in the same year. Netting both exposures, an operational technique later in this chapter, would leave only $36 million to hedge.</p>`
-    },
-    {
-      id: "t7", title: "One year later",
-      mail: { from: "Jonas Brandt, Head of Sales, one year later", text: "The money from Ridgeway has arrived, and the dollar has strengthened to $1.00/€! Without your hedge we would have received €56 million. Your hedge cost us almost €7 million." },
+      id: "t6", title: "One year later",
+      mail: { from: "Jonas Brandt, Head of Sales, one year later", text: "The money from Ridgeway has arrived, and the dollar has strengthened to $1.00/€! Without your hedge we would have got far more euros. Your hedge cost us a fortune." },
       body: `<p>Check his numbers for the $56 million receivable hedged with the house bank’s forward at $1.1420/€.</p>`,
       fields: [
         { key: "un", label: "Euros without a hedge at $1.00/€", plain: "Euros without a hedge", pre: "€", unit: "million", ans: "NTY=", tol: 0.02,
@@ -180,7 +182,7 @@ window.CASE = {
           hints: ["$56 million ÷ spot rate in one year."] },
         { key: "he", label: "Euros with the forward hedge", plain: "Euros with the hedge", pre: "€", unit: "million", ans: "NDkuMDQ=", tol: 0.02,
           mis: [{ v: "NTY=", h: "With the forward, the spot rate in one year does not matter." }],
-          hints: ["The forward fixed this amount in task 2."] },
+          hints: ["The forward fixed this amount in task 1."] },
         { key: "diff", label: "Difference", plain: "Difference", pre: "€", unit: "million", ans: "Ni45Ng==", tol: 0.02,
           mis: [{ v: "LTYuOTY=", h: "Enter the difference as a positive number." }],
           hints: ["Unhedged amount − hedged amount."] }
@@ -199,7 +201,7 @@ window.CASE = {
       success: `<p>A hedge removes the uncertainty in both directions: Voltaq gives up the upside of a strong dollar to be protected against a weak one. Whether that is worth it for a firm is the hedging decision discussed at the end of the chapter.</p>`
     },
     {
-      id: "t8", title: "Optional: The second bid",
+      id: "t7", title: "Optional: The second bid",
       mail: { from: "Jonas Brandt, Head of Sales, 10:02", text: "Next deal! We have bid $28 million for a battery contract with a US bus maker. We hear in one year whether we have won, and if we have, they pay right away." },
       body: `<p>A forward is risky here: if the bid fails, Voltaq would have to deliver dollars it never receives. Mia suggests an option: the right, but not the obligation, to sell $28 million in one year at $1.14/€. It costs €0.015 per dollar today. Ignore interest on the premium.</p>`,
       fields: [
@@ -245,7 +247,7 @@ window.CASE = {
     <p>While the others finish, prepare answers to these questions for the discussion:</p>
     <ol class="rules">
       <li>The forward gives fewer euros (€49.04 million) than today’s spot rate (€50 million). Is this a fee the bank charges?</li>
-      <li>Voltaq receives $56 million and pays $20 million in the same year. Does it need two separate hedges?</li>
+      <li>Nordbank’s quote lies below parity. How could a bank with no customer business at all make a riskless profit from it?</li>
       <li>Suppose the dollar weakens permanently. Which risk remains for Voltaq’s US business even if every contract is hedged, and how could Voltaq reduce it?</li>
     </ol>`
 };

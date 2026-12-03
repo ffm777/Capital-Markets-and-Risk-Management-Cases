@@ -110,7 +110,11 @@
       h += '<div id="pred">' + choiceHtml("pred", t.predict, p, solved) + '</div>';
       if (solved) h += '<div class="reveal">' + t.predict.reveal + '</div>';
     }
-    if (t.fields) h += '<div class="fields">' + t.fields.map(function (f) { return fieldHtml(t, f, solved); }).join("") + '</div>';
+    if (t.fields) {
+      var g = t.grid ? Math.floor(t.fields.length / t.grid) * t.grid : 0;   // optional grid: one column per day/item
+      if (g) h += '<div class="fields grid" style="--cols:' + t.grid + '">' + t.fields.slice(0, g).map(function (f) { return fieldHtml(t, f, solved); }).join("") + '</div>';
+      h += '<div class="fields">' + t.fields.slice(g).map(function (f) { return fieldHtml(t, f, solved); }).join("") + '</div>';
+    }
     if (t.mc) h += '<div id="mc">' + choiceHtml("mc", t.mc, solved ? dec(t.mc.ans) : S.mc[t.id], solved, solved ? "ok" : null) + '</div>';
     if (!solved) {
       h += '<div class="actions"><button class="btn" id="check">Check answers</button>';
