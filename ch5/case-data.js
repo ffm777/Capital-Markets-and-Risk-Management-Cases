@@ -23,7 +23,7 @@ window.CASE = {
   tasks: [
     {
       id: "t1", title: "Champagne and a currency problem",
-      mail: { from: "Jonas Brandt, Head of Sales, 9:02", text: "We did it! Ridgeway ordered battery packs for $56 million, payable in one year. At today’s rate that is €50 million of revenue. Champagne at five!" },
+      mail: { from: "Jonas Brandt, Head of Sales, 9:02", text: "We did it! Ridgeway ordered battery packs for $56 million, payable in one year. Biggest order in our history. Champagne at five!" },
       body: `<p>Mia Kovač, head of treasury, is less excited. The spot rate today is $1.12/€. Some analysts expect the dollar to weaken to $1.25/€ within a year.</p>
         <p>What is the order worth in euros today, what would it be worth at $1.25/€, and what kind of risk is Voltaq facing?</p>`,
       fields: [
@@ -58,8 +58,8 @@ window.CASE = {
         q: "Which forward position does Voltaq need?",
         ans: "MA==",
         options: [
-          { t: "Sell $56 million forward, i.e. buy euros forward at $1.1420/€." },
-          { t: "Buy $56 million forward, i.e. sell euros forward at $1.1420/€.", h: "Voltaq will receive dollars. A hedge must turn them into euros, so Voltaq sells dollars forward." },
+          { t: "A short forward on $56 million at $1.1420/€." },
+          { t: "A long forward on $56 million at $1.1420/€.", h: "Voltaq will receive dollars. A foreign currency receivable is hedged with a short forward on that currency." },
           { t: "No position yet: enter the forward only once the dollar starts to weaken.", h: "Waiting is speculation: nobody knows the forward rate that will be available later." }]
       },
       fields: [
@@ -67,8 +67,8 @@ window.CASE = {
           mis: [{ v: "NjMuOTU=", h: "The forward rate is in dollars per euro. Divide the dollar amount by the forward rate." }, { v: "NTA=", h: "That is the value at today’s spot rate. The forward locks in the forward rate." }],
           hints: ["Euro amount = $56 million ÷ forward rate."] },
         { key: "gain", label: "Gain on the forward at a spot rate of $1.25/€", plain: "Gain on the forward at $1.25/€", pre: "€", unit: "million", ans: "NC4yNA==", tol: 0.02,
-          mis: [{ v: "LTQuMjQ=", h: "Check the sign: Voltaq sells dollars at a better rate than the spot rate, so the forward gains." }, { v: "NS4y", h: "That is the loss on the receivable compared with today. Compare the forward with the spot rate in one year instead." }],
-          hints: ["Gain = euros from selling $56 million at the forward rate − euros from selling them at the spot rate of $1.25/€."] }
+          mis: [{ v: "LTQuMjQ=", h: "Check the sign: with the short forward Voltaq sells the dollars at a better rate than the spot rate, so the forward gains." }, { v: "NS4y", h: "That is the loss on the receivable compared with today. Compare the forward with the spot rate in one year instead." }],
+          hints: ["Gain on the short forward = euros from selling $56 million at the forward rate − euros from selling them at the spot rate of $1.25/€."] }
       ],
       approach: `<p>A receivable in foreign currency is hedged with a short forward on that currency.</p>
         <p><span class="f">Guaranteed amount = $56m ÷ F</span> and <span class="f">gain = $56m ÷ F − $56m ÷ S<sub>1</sub></span></p>`,
@@ -78,7 +78,7 @@ window.CASE = {
     {
       id: "t3", title: "Why not the exchange?",
       mail: { from: "Jonas Brandt, Head of Sales, 9:18", text: "I read that Eurex trades EUR/USD futures. Exchange-traded, transparent, cheap. Why do we even need a bank?" },
-      body: `<p>Voltaq would buy EUR/USD futures (it will buy euros with dollars in one year). One contract covers €100,000. The initial margin is $2,400 per contract; whenever the account falls below $2,400 it must be topped up again (margin call).</p>
+      body: `<p>Voltaq would take a long position in EUR/USD futures: long euros against dollars, which is the same as being short the dollar. One contract covers €100,000. The initial margin is $2,400 per contract; whenever the account falls below $2,400 it must be topped up again (margin call).</p>
         <p>Over the first three trading days the futures price moves from $1.1420/€ to $1.1380/€, $1.1300/€ and $1.1450/€.</p>`,
       fields: [
         { key: "n", label: "Number of contracts (cover the euro amount from task 2)", plain: "Number of contracts", unit: "contracts", ans: "NDkw", tol: 1,
@@ -148,7 +148,7 @@ window.CASE = {
       approach: `<p>Law of one price: forward hedge and money market hedge must deliver the same amount.</p>
         <p><span class="f">F($/€) = S($/€) × (1 + i<sub>$</sub>) ÷ (1 + i<sub>€</sub>)</span></p>`,
       successTitle: "Take Nordbank’s offer",
-      success: `<p>Parity gives $1.1420/€, exactly the house bank’s quote. Nordbank’s $1.1350/€ is below parity and gives Voltaq €49.34 million, €0.30 million more. For an arbitrageur this would even be free money: sell dollars forward at Nordbank and do the reverse money market trade. Such offers do not last long.</p>`
+      success: `<p>Parity gives $1.1420/€, exactly the house bank’s quote. Nordbank’s $1.1350/€ is below parity and gives Voltaq €49.34 million, €0.30 million more. For an arbitrageur this would even be free money: a short dollar forward with Nordbank combined with the reverse money market trade. Such offers do not last long.</p>`
     },
     {
       id: "t6", title: "The other side of the deal",
@@ -168,7 +168,7 @@ window.CASE = {
       approach: `<p>Payable in dollars: invest dollars today so that they grow to $20 million, and finance them with a euro loan.</p>
         <p><span class="f">$ to invest = $20m ÷ (1 + i<sub>$</sub>)</span>, <span class="f">€ to borrow = $ ÷ S</span>, <span class="f">€ to repay = € borrowed × (1 + i<sub>€</sub>)</span></p>`,
       successTitle: "The lithium costs €17.51 million",
-      success: `<p>The payable now costs a fixed €17.51 million, the same as buying $20 million forward at $1.1420/€. Notice that Voltaq receives $56 million and pays $20 million in the same year. Netting both exposures, an operational technique later in this chapter, would leave only $36 million to hedge.</p>`
+      success: `<p>The payable now costs a fixed €17.51 million, the same as a long forward on $20 million at $1.1420/€. Notice that Voltaq receives $56 million and pays $20 million in the same year. Netting both exposures, an operational technique later in this chapter, would leave only $36 million to hedge.</p>`
     },
     {
       id: "t7", title: "One year later",
@@ -212,9 +212,9 @@ window.CASE = {
         { key: "w100", label: "Bid won, spot rate $1.00/€: euros net of the premium", plain: "Bid won at $1.00/€", pre: "€", unit: "million", ans: "MjcuNTg=", tol: 0.02,
           mis: [{ v: "Mjg=", h: "Deduct the premium." }, { v: "MjQuMTQ=", h: "At $1.00/€ the spot market gives more euros than the strike: let the option expire." }],
           hints: ["Compare the strike with the spot rate: which gives more euros for $28 million? Then deduct the premium."] },
-        { key: "lostf", label: "Bid lost, spot rate $1.00/€: loss if Voltaq had sold $28 million forward at $1.1420/€ instead", plain: "Forward loss if the bid fails", pre: "€", unit: "million", ans: "My40OA==", tol: 0.02,
+        { key: "lostf", label: "Bid lost, spot rate $1.00/€: loss if Voltaq had used a short forward on $28 million at $1.1420/€ instead", plain: "Forward loss if the bid fails", pre: "€", unit: "million", ans: "My40OA==", tol: 0.02,
           mis: [{ v: "LTMuNDg=", h: "Enter the loss as a positive number." }, { v: "MC40Mg==", h: "That is the most Voltaq can lose with the option. The question asks about the forward." }],
-          hints: ["Voltaq must buy $28 million at the spot rate to deliver them under the forward: euros paid − euros received."] }
+          hints: ["Under the short forward Voltaq must deliver $28 million it never receives: it buys them at the spot rate. Loss = euros paid − euros received."] }
       ],
       mc: {
         q: "Why is the option the better instrument for this bid?",
