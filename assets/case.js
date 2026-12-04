@@ -64,7 +64,9 @@
   }
   function near(a, b, tol) { return Math.abs(a - b) <= tol + 1e-9; }
   function judge(f, raw, att) {
+    if (f.type === "tick") return (raw ? 1 : 0) === dec(f.ans) ? { ok: true } : { ok: false, hint: f.h || "Think again about this decision." };
     var v = parseNum(raw, f.big), a = dec(f.ans);
+    if (f.abs && !isNaN(v)) v = Math.abs(v);   // sign does not matter, e.g. a loss entered as −3.48
     if (isNaN(v)) return { ok: false, hint: "Enter a number for “" + f.plain + "”." };
     if (near(v, a, f.tol)) return { ok: true };
     if (f.kind === "pct" && near(v * 100, a, f.tol)) return { ok: false, hint: "Enter the value in percent: type 12.5 for 12.5%, not 0.125." };
@@ -79,12 +81,19 @@
   }
   function fmt(f) {
     var a = dec(f.ans);
+    if (f.type === "tick") return a ? (f.yes || "Yes") : (f.no || "No");
     var s = f.big ? Math.abs(a).toLocaleString("en-US") : String(a);
     return (f.big && a < 0 ? "−" : "") + (f.pre || "") + s + (f.unit ? (f.unit === "%" ? "%" : " " + f.unit) : "");
   }
 
   /* ---------- rendering ---------- */
   function fieldHtml(t, f, solved) {
+    if (f.type === "tick") {
+      var on = solved ? dec(f.ans) === 1 : !!(S.vals[t.id] || {})[f.key];
+      return '<div class="field tick"><span class="lab">' + f.label + '</span><div class="row"><label class="tickbox' + (solved ? ' ok' : '') + '"><input type="checkbox" id="f-' + f.key + '"' +
+        (on ? ' checked' : '') + (solved ? ' disabled' : '') + '><span>' + (f.tick || "Yes") + '</span></label>' +
+        '<span class="mark' + (solved ? ' ok">correct' : '">') + '</span></div><div class="hintbox"></div></div>';
+    }
     var val = solved ? String(dec(f.ans)) : ((S.vals[t.id] || {})[f.key] || "");
     return '<div class="field"><label for="f-' + f.key + '">' + f.label + '</label><div class="row">' +
       (f.pre ? '<span class="unit">' + f.pre + '</span>' : '') +
@@ -110,10 +119,19 @@
       h += '<div id="pred">' + choiceHtml("pred", t.predict, p, solved) + '</div>';
       if (solved) h += '<div class="reveal">' + t.predict.reveal + '</div>';
     }
+    if (t.widget) h += '<div class="widget" id="widget"></div>';   // custom input block supplied by the case (CaseHooks.widgets)
     if (t.fields) {
+      var fh = function (list) { return list.map(function (f) { return fieldHtml(t, f, solved); }).join(""); };
       var g = t.grid ? Math.floor(t.fields.length / t.grid) * t.grid : 0;   // optional grid: one column per day/item
-      if (g) h += '<div class="fields grid" style="--cols:' + t.grid + '">' + t.fields.slice(0, g).map(function (f) { return fieldHtml(t, f, solved); }).join("") + '</div>';
-      h += '<div class="fields">' + t.fields.slice(g).map(function (f) { return fieldHtml(t, f, solved); }).join("") + '</div>';
+      if (g) h += '<div class="fields grid" style="--cols:' + t.grid + '">' + fh(t.fields.slice(0, g)) + '</div>';
+      if (t.cols) {   // side-by-side scenarios: {from, per, heads}
+        var c = t.cols, to = c.from + c.per * c.heads.length;
+        if (c.from > g) h += '<div class="fields">' + fh(t.fields.slice(g, c.from)) + '</div>';
+        h += '<div class="cols">' + c.heads.map(function (hd, k) {
+          return '<div class="col"><h3>' + hd + '</h3><div class="fields">' + fh(t.fields.slice(c.from + k * c.per, c.from + (k + 1) * c.per)) + '</div></div>';
+        }).join("") + '</div>';
+        if (to < t.fields.length) h += '<div class="fields">' + fh(t.fields.slice(to)) + '</div>';
+      } else h += '<div class="fields">' + fh(t.fields.slice(g)) + '</div>';
     }
     if (t.mc) h += '<div id="mc">' + choiceHtml("mc", t.mc, solved ? dec(t.mc.ans) : S.mc[t.id], solved, solved ? "ok" : null) + '</div>';
     if (!solved) {
@@ -131,6 +149,7 @@
   }
   function solvedHtml(t, idx) {
     var h = '<details class="solved"><summary><span class="tick">✓</span>Task ' + (idx + 1) + ': ' + t.title + '</summary><dl>';
+    (t.summary || []).forEach(function (r) { h += '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; });
     (t.fields || []).forEach(function (f) { h += '<dt>' + f.plain + '</dt><dd>' + fmt(f) + '</dd>'; });
     if (t.mc) h += '<dt>Decision</dt><dd>' + t.mc.options[dec(t.mc.ans)].t + '</dd>';
     return h + '</dl><div class="body">' + t.success + '</div></details>';
@@ -162,8 +181,10 @@
     if (scroll) { var el = $(scroll); if (el) el.scrollIntoView({ behavior: "smooth", block: scroll === "success" ? "center" : "start" }); }
   }
 
+  function widget(t) { return t && t.widget && hooks.widgets ? hooks.widgets[t.widget] : null; }
   function bind(cur) {
-    var t = D.tasks[cur];
+    var t = D.tasks[cur], w = widget(t);
+    if (w && $("widget")) w.render($("widget"), { vals: (S.vals[t.id] = S.vals[t.id] || {}), solved: S.stage > cur, save: save, enter: function () { check(t, cur); } });
     if ($("start")) $("start").onclick = function () { S.stage = 0; S.t0 = Date.now(); view = 0; save(); track(0); render(); window.scrollTo(0, 0); };
     if ($("next")) $("next").onclick = function () { view = cur + 1; render(); window.scrollTo(0, 0); };
     if ($("finish")) $("finish").onclick = function () { S.fin = 1; view = N; save(); render(); window.scrollTo(0, 0); };
@@ -171,6 +192,7 @@
     if (!t || S.stage > cur) return;
     (t.fields || []).forEach(function (f) {
       var inp = $("f-" + f.key);
+      if (f.type === "tick") { inp.onchange = function () { (S.vals[t.id] = S.vals[t.id] || {})[f.key] = inp.checked ? 1 : 0; save(); }; return; }
       inp.oninput = function () { (S.vals[t.id] = S.vals[t.id] || {})[f.key] = inp.value; save(); };
       inp.onkeydown = function (e) { if (e.key === "Enter") check(t, cur); };
     });
@@ -195,12 +217,14 @@
     var att = (S.att[t.id] = (S.att[t.id] || 0) + 1), all = true;
     if ($("pred")) $("pred").querySelector(".hintbox").innerHTML = "";
     (t.fields || []).forEach(function (f) {
-      var inp = $("f-" + f.key), r = judge(f, inp.value, att), box = inp.closest(".field");
-      inp.className = r.ok ? "ok" : "bad";
+      var inp = $("f-" + f.key), r = judge(f, f.type === "tick" ? inp.checked : inp.value, att), box = inp.closest(".field");
+      if (f.type === "tick") inp.parentNode.className = "tickbox " + (r.ok ? "ok" : "bad"); else inp.className = r.ok ? "ok" : "bad";
       var m = box.querySelector(".mark"); m.className = "mark " + (r.ok ? "ok" : "bad"); m.textContent = r.ok ? "correct" : "not yet";
       box.querySelector(".hintbox").innerHTML = r.ok ? "" : '<p class="hint">' + r.hint + '</p>';
       if (!r.ok) all = false;
     });
+    var w = widget(t);
+    if (w && !w.check(att)) all = false;
     if (t.mc) {
       var pick = S.mc[t.id], box = $("mc").querySelector(".hintbox"), right = dec(t.mc.ans);
       $("mc").querySelectorAll("label").forEach(function (l, i) { l.className = pick === i ? (i === right ? "ok" : "bad") : ""; });

@@ -122,3 +122,33 @@ details.solved dt{color:var(--muted)} details.solved dd{margin:0;font-weight:700
 .fields.grid .field input{width:110px}
 .fields.grid .field label{font-size:14px}
 @media(max-width:700px){.fields.grid{grid-template-columns:1fr}}
+/* tick boxes, side-by-side scenarios, custom tables */
+.field .lab{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+.tickbox{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 10px;border:2px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:16px}
+.tickbox input{width:20px;height:20px;accent-color:var(--violet);margin:0}
+.tickbox.ok{border-color:var(--ok);background:var(--okbg)} .tickbox.bad{border-color:var(--bad);background:var(--badbg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 4px}
+.cols .col{border:1px solid var(--line);border-radius:8px;padding:12px 16px 6px;background:#fff}
+.cols .col h3{margin:0;font-size:16px;color:var(--violet)}
+.cols .fields{margin:10px 0 6px}
+.cols .field input{width:120px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.mtable{border-collapse:collapse;width:100%;max-width:720px;margin:18px 0 8px;font-size:15px}
+.mtable th,.mtable td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+.mtable th:first-child{text-align:left;font-weight:700}
+.mtable thead th{color:var(--violet);border-bottom:2px solid var(--line)}
+.mtable tr.given td,.mtable tr.calc td{color:var(--muted)}
+.mtable tr.calc td{font-weight:700;color:var(--ink)}
+.mtable .cell{display:inline-flex;align-items:center;gap:4px}
+.mtable input[type=text]{font:inherit;font-size:16px;width:96px;padding:6px 8px;border:2px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);text-align:right}
+.mtable input.ok{border-color:var(--ok);background:var(--okbg)} .mtable input.bad{border-color:var(--bad);background:var(--badbg)}
+.mtable .tickbox{padding:5px 10px 5px 8px;font-size:15px}
+.mtable small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.mhints{margin:4px 0 0}
+@media(max-width:560px){.mtable{font-size:13px}.mtable th,.mtable td{padding:6px 3px}.mtable input[type=text]{width:68px;font-size:15px;padding:5px}}
+.field label.tickbox{display:inline-flex;font-weight:400;font-size:16px;margin:0}
+.field .tickbox input,.mtable .tickbox input{width:20px;height:20px;padding:0;border:0;font-size:inherit;flex:none}
+.field label.tickbox span{white-space:nowrap}
+.widget{overflow-x:auto}
+@media(max-width:560px){.mtable small,.mtable .cur{display:none}.mtable th:first-child{font-size:12.5px;padding-right:4px}.mtable input[type=text]{width:58px;font-size:14px;padding:5px 4px}.mtable .tickbox{padding:4px 6px;font-size:13px;gap:4px}.mtable .tickbox input{width:16px;height:16px}.mtable thead th{font-size:13px}.mtable tr.given td{font-size:12px}}
+.wrap>*{min-width:0} @media(max-width:700px){.f{white-space:normal}}

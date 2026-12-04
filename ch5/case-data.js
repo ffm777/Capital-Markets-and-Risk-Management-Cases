@@ -85,45 +85,22 @@ window.CASE = {
     {
       id: "t3", title: "Margin calls",
       mail: { from: "Mia Kovač, Head of Treasury, 9:24", text: "Before Jonas falls in love with futures: show me what the first three trading days would mean for our cash, per contract." },
-      body: `<p>Each contract requires an initial margin of <b>$2,400</b> in a margin account. Every evening the account is credited or debited with the day’s gain or loss: <span class="f">daily result = (today’s futures price − yesterday’s price) × €100,000</span>, in dollars. If the balance falls below $2,400, Voltaq must pay in the difference (margin call) the same day.</p>
-        <table class="given"><tr><th>Day</th><th class="r">0</th><th class="r">1</th><th class="r">2</th><th class="r">3</th></tr><tr><td>Futures price ($/€)</td><td class="r">1.1420</td><td class="r">1.1380</td><td class="r">1.1300</td><td class="r">1.1450</td></tr></table>
-        <p>Work day by day for one long contract: daily result, account balance after the daily result (before any margin call), and the margin call (0 if none). Enter losses with a minus sign.</p>`,
-      grid: 3,
+      body: `<p>For each contract Voltaq pays an initial margin of <b>$2,400</b> into a margin account. Every evening the day’s gain or loss is booked to the account: <span class="f">daily result = (today’s futures price − yesterday’s price) × €100,000</span>, in dollars. If the new balance falls below $2,400, Voltaq gets a <b>margin call</b> and must pay in enough to bring the account back to at least $2,400 the same day. The balance after the deposit is the starting balance of the next day.</p>
+        <p>Work through the margin account day by day for one long contract. Enter losses with a minus sign, tick the box if there is a margin call, and enter what Voltaq pays in (0 if nothing). The next day’s starting balance fills in automatically.</p>`,
+      widget: "margin",
+      summary: [["Daily results", "−$400, −$800, +$1,500"], ["New balances", "$2,000, $1,600, $3,900"], ["Margin calls", "day 1: $400, day 2: $800, day 3: none"]],
       fields: [
-        { key: "r1", label: "Day 1: daily result", plain: "Day 1 result", pre: "$", big: true, ans: "LTQwMA==", tol: 1,
-          mis: [{ v: "NDAw", h: "The futures price fell. For a long position that is a loss: enter it with a minus sign." }, { v: "LTAuMDA0", h: "Multiply the price change by the contract size of €100,000." }],
-          hints: ["(1.1380 − 1.1420) × 100,000."] },
-        { key: "r2", label: "Day 2: daily result", plain: "Day 2 result", pre: "$", big: true, ans: "LTgwMA==", tol: 1,
-          mis: [{ v: "LTEyMDA=", h: "Compare with the previous day’s price (1.1380), not with day 0." }, { v: "ODAw", h: "The price fell again: a loss for the long position." }],
-          hints: ["(1.1300 − 1.1380) × 100,000."] },
-        { key: "r3", label: "Day 3: daily result", plain: "Day 3 result", pre: "$", big: true, ans: "MTUwMA==", tol: 1,
-          mis: [{ v: "MzAw", h: "Compare with the previous day’s price (1.1300), not with day 0." }],
-          hints: ["(1.1450 − 1.1300) × 100,000."] },
-        { key: "b1", label: "Day 1: account balance", plain: "Day 1 balance", pre: "$", big: true, ans: "MjAwMA==", tol: 1,
-          mis: [{ v: "MjgwMA==", h: "The daily result is a loss: subtract it from the $2,400." }],
-          hints: ["Balance at the start of the day ($2,400) + daily result."] },
-        { key: "b2", label: "Day 2: account balance", plain: "Day 2 balance", pre: "$", big: true, ans: "MTYwMA==", tol: 1,
-          mis: [{ v: "MTIwMA==", h: "After the margin call on day 1 the account starts day 2 at $2,400 again." }],
-          hints: ["After a margin call the balance is back at $2,400. Add the day’s result."] },
-        { key: "b3", label: "Day 3: account balance", plain: "Day 3 balance", pre: "$", big: true, ans: "MzkwMA==", tol: 1,
-          mis: [{ v: "MjcwMA==", h: "After the margin call on day 2 the account starts day 3 at $2,400 again." }],
-          hints: ["Start of day 3: $2,400 (after the margin call). Add the day’s result."] },
-        { key: "c1", label: "Day 1: margin call", plain: "Day 1 margin call", pre: "$", big: true, ans: "NDAw", tol: 1,
-          mis: [{ v: "LTQwMA==", h: "Enter the margin call as a positive amount that Voltaq pays in." }, { v: "MjAwMA==", h: "The margin call is only the amount needed to get back to $2,400." }],
-          hints: ["If the balance is below $2,400: margin call = $2,400 − balance. Otherwise 0."] },
-        { key: "c2", label: "Day 2: margin call", plain: "Day 2 margin call", pre: "$", big: true, ans: "ODAw", tol: 1,
-          mis: [{ v: "MTIwMA==", h: "The account was topped up to $2,400 after day 1. Start from there." }],
-          hints: ["If the balance is below $2,400: margin call = $2,400 − balance. Otherwise 0."] },
-        { key: "c3", label: "Day 3: margin call", plain: "Day 3 margin call", pre: "$", big: true, ans: "MA==", tol: 0.5,
-          mis: [{ v: "MTUwMA==", h: "The balance is above $2,400: no margin call." }],
-          hints: ["Is the balance below $2,400?"] },
-        { key: "mcall", label: "Total margin calls over the three days for all 490 contracts", plain: "Margin calls, all contracts", pre: "$", big: true, ans: "NTg4MDAw", tol: 600,
-          mis: [{ v: "NjcyMDAw", h: "Use 490 contracts." }, { v: "MTIwMA==", h: "That is per contract. Multiply by 490 contracts." }],
-          hints: ["(Margin calls per contract over the three days) × 490."] }
+        { key: "gpc", label: "Total gain on the futures over the three days, per contract", plain: "Gain per contract", pre: "$", big: true, ans: "MzAw", tol: 1,
+          mis: [{ v: "MTIwMA==", h: "That is what Voltaq paid in as margin calls. The question asks for the gain on the futures." }, { v: "LTEyMDA=", h: "Add up the three daily results." }, { v: "MTQ3MDAw", h: "That is for all contracts. Enter the gain per contract first." }],
+          hints: ["Add up the three daily results, or compare the price on day 3 with the price on day 0."] },
+        { key: "gall", label: "Total gain on all 490 contracts", plain: "Gain, all contracts", pre: "$", big: true, ans: "MTQ3MDAw", tol: 500,
+          mis: [{ v: "NTg4MDAw", h: "That is the total of the margin calls. The question asks for the gain." }, { v: "MzAw", h: "That is per contract. Multiply by 490 contracts." }],
+          hints: ["Gain per contract × 490."] }
       ],
-      approach: `<p>Daily result per contract = price change × €100,000 (in dollars). Each day: balance = start of day + daily result. If the balance is below $2,400, the margin call tops it up to $2,400, so the next day starts at $2,400.</p>`,
+      approach: `<p>Daily result = price change × €100,000 (in dollars). New balance = starting balance + daily result. If the new balance is below $2,400, tick the margin call and pay in at least $2,400 − new balance. Next day’s starting balance = new balance + deposit.</p>
+        <p>The gain over the three days is the sum of the daily results.</p>`,
       successTitle: "Hedged, but with cash calls",
-      success: `<p>Over three days the futures gain only $300 per contract (1.1450 − 1.1420 = 0.0030 × €100,000), yet Voltaq pays $1,200 per contract into the margin account: $588,000 for 490 contracts. For a firm whose cash arrives in a year, the tailor-made bank forward is often the more practical tool.</p>`
+      success: `<p>Over three days the futures gain $300 per contract ($147,000 for 490 contracts), yet along the way Voltaq has to pay in $1,200 per contract at short notice: $588,000 in total. For a firm whose cash arrives in a year, the tailor-made bank forward is often the more practical tool.</p>`
     },
     {
       id: "t4", title: "The do-it-yourself hedge",
@@ -203,19 +180,25 @@ window.CASE = {
     {
       id: "t7", title: "Optional: The second bid",
       mail: { from: "Jonas Brandt, Head of Sales, 10:02", text: "Next deal! We have bid $28 million for a battery contract with a US bus maker. We hear in one year whether we have won, and if we have, they pay right away." },
-      body: `<p>A forward is risky here: if the bid fails, Voltaq would have to deliver dollars it never receives. Mia suggests an option: the right, but not the obligation, to sell $28 million in one year at $1.14/€. It costs €0.015 per dollar today. Ignore interest on the premium.</p>`,
+      body: `<p>A forward is risky here: if the bid fails, Voltaq would have to deliver dollars it never receives. Mia suggests an option: the right, but not the obligation, to sell $28 million in one year at $1.14/€. It costs €0.015 per dollar today. Ignore interest on the premium.</p>
+        <p>First the premium. Then the two scenarios if the bid is won: decide whether Voltaq exercises the option and how many euros it ends up with.</p>`,
+      cols: { from: 1, per: 2, heads: ["Bid won, spot rate $1.25/€", "Bid won, spot rate $1.00/€"] },
       fields: [
         { key: "prem", label: "Option premium", plain: "Premium", pre: "€", unit: "million", ans: "MC40Mg==", tol: 0.005,
           mis: [{ v: "NDIwMDAw", h: "Enter the amount in € million." }, { v: "MC4wMDE1", h: "€0.015 per dollar times $28 million." }],
           hints: ["Premium per dollar × $28 million."] },
-        { key: "w125", label: "Bid won, spot rate $1.25/€: euros net of the premium", plain: "Bid won at $1.25/€", pre: "€", unit: "million", ans: "MjQuMTQ=", tol: 0.02,
-          mis: [{ v: "MjQuNTY=", h: "Deduct the premium." }, { v: "MjEuOTg=", h: "At $1.25/€ Voltaq exercises the option and sells the dollars at $1.14/€." }],
-          hints: ["At $1.25/€ selling at the strike gives more euros than the spot market: exercise. Then deduct the premium."] },
-        { key: "w100", label: "Bid won, spot rate $1.00/€: euros net of the premium", plain: "Bid won at $1.00/€", pre: "€", unit: "million", ans: "MjcuNTg=", tol: 0.02,
-          mis: [{ v: "Mjg=", h: "Deduct the premium." }, { v: "MjQuMTQ=", h: "At $1.00/€ the spot market gives more euros than the strike: let the option expire." }],
-          hints: ["Compare the strike with the spot rate: which gives more euros for $28 million? Then deduct the premium."] },
-        { key: "lostf", label: "Bid lost, spot rate $1.00/€: loss if Voltaq had used a short forward on $28 million at $1.1420/€ instead", plain: "Forward loss if the bid fails", pre: "€", unit: "million", ans: "My40OA==", tol: 0.02,
-          mis: [{ v: "LTMuNDg=", h: "Enter the loss as a positive number." }, { v: "MC40Mg==", h: "That is the most Voltaq can lose with the option. The question asks about the forward." }],
+        { key: "x125", type: "tick", label: "Exercise the option?", tick: "Yes, exercise", plain: "Exercise at $1.25/€", ans: "MQ==",
+          h: "Compare: how many euros does $28 million bring at the strike of $1.14/€, and how many at the spot rate of $1.25/€?" },
+        { key: "w125", label: "Euros net of the premium", plain: "Bid won at $1.25/€", pre: "€", unit: "million", ans: "MjQuMTQ=", tol: 0.02,
+          mis: [{ v: "MjQuNTY=", h: "Deduct the premium." }, { v: "MjEuOTg=", h: "Selling at the spot rate of $1.25/€ gives fewer euros than selling at the strike of $1.14/€." }],
+          hints: ["Euros from selling $28 million at the better of strike and spot rate, minus the premium."] },
+        { key: "x100", type: "tick", label: "Exercise the option?", tick: "Yes, exercise", plain: "Exercise at $1.00/€", ans: "MA==",
+          h: "Compare: how many euros does $28 million bring at the strike of $1.14/€, and how many at the spot rate of $1.00/€?" },
+        { key: "w100", label: "Euros net of the premium", plain: "Bid won at $1.00/€", pre: "€", unit: "million", ans: "MjcuNTg=", tol: 0.02,
+          mis: [{ v: "Mjg=", h: "Deduct the premium." }, { v: "MjQuMTQ=", h: "At $1.00/€ the spot market gives more euros than the strike of $1.14/€." }],
+          hints: ["Euros from selling $28 million at the better of strike and spot rate, minus the premium."] },
+        { key: "lostf", label: "Bid lost, spot rate $1.00/€: loss if Voltaq had used a short forward on $28 million at $1.1420/€ instead", plain: "Forward loss if the bid fails", pre: "€", unit: "million", ans: "My40OA==", tol: 0.02, abs: true,
+          mis: [{ v: "MC40Mg==", h: "That is the most Voltaq can lose with the option. The question asks about the forward." }],
           hints: ["Under the short forward Voltaq must deliver $28 million it never receives: it buys them at the spot rate. Loss = euros paid − euros received."] }
       ],
       mc: {
